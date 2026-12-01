@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Расписание уроков школы №221 города Заречного">
+  <title>Школьное расписание — школа №221</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Главная">
+      <span class="brand-mark">221</span>
+      <span>Школьное расписание</span>
+    </a>
+    <span class="top-note">Школа №221 · Заречный</span>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">РАСПИСАНИЕ УРОКОВ</p>
+      <h1>Твой учебный день<br><span>по полочкам.</span></h1>
+      <p class="subtitle">Выбери класс и день недели, чтобы посмотреть уроки и кабинеты.</p>
+    </section>
+
+    <section class="controls" aria-label="Настройки расписания">
+      <label class="field">
+        <span>Класс</span>
+        <select id="classSelect" aria-label="Выбрать класс">
+          <option value="9Б(и)">9Б(и)</option>
+        </select>
+      </label>
+      <div class="week-label"><span class="status-dot"></span> Учебное расписание</div>
+    </section>
+
+    <section class="schedule-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">НЕДЕЛЯ</p>
+          <h2 id="dayTitle">Понедельник</h2>
+        </div>
+        <span class="class-chip" id="classChip">9Б(и)</span>
+      </div>
+      <nav class="days" id="dayTabs" aria-label="Дни недели"></nav>
+      <div class="lesson-list" id="lessonList" aria-live="polite"></div>
+      <p class="empty-note" id="emptyNote" hidden>На этот день уроки пока не добавлены.</p>
+    </section>
+
+    <section class="bells">
+      <div class="bells-heading">
+        <div>
+          <p class="eyebrow">РАСПИСАНИЕ ЗВОНКОВ</p>
+          <h2>Время уроков</h2>
+        </div>
+        <span class="clock-icon">◷</span>
+      </div>
+      <div class="bell-grid" id="bellGrid"></div>
+    </section>
+
+    <p class="demo-note"><strong>Важно:</strong> это демонстрационная версия. Расписание может быть неполным и пока не обновляется администрацией в реальном времени.</p>
+  </main>
+
+  <footer>
+    <span>Школьное расписание</span>
+    <span>Проект для школы №221</span>
+  </footer>
+</body>
+</html>
