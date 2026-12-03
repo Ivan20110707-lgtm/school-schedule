@@ -1,0 +1,19 @@
+{
+  "name": "Школьное расписание №221",
+  "short_name": "Расписание 221",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07162b",
+  "theme_color": "#07162b",
+  "description": "Расписание уроков и изменения школы №221",
+  "icons": [
+    {
+      "src": "assets/logo-221.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

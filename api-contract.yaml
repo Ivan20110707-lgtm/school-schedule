@@ -1,0 +1,282 @@
+openapi: 3.0.3
+info:
+  title: School 221 Schedule API
+  version: 1.0.0
+  description: Draft contract for the school schedule website and mobile widgets.
+servers:
+  - url: https://REPLACE_AFTER_DEPLOYMENT
+security:
+  - ReadKey: []
+paths:
+  /v1/health:
+    get:
+      security: []
+      summary: Health check
+      responses:
+        '200':
+          description: API is responding
+  /v1/schedule:
+    get:
+      summary: Get the currently published schedule
+      responses:
+        '200':
+          description: Published schedule
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleResponse'
+  /v1/schedule/{className}/{day}:
+    get:
+      summary: Get one class and day
+      parameters:
+        - name: className
+          in: path
+          required: true
+          schema: { type: string }
+        - name: day
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: One class/day schedule
+  /v1/auth/login:
+    post:
+      security: []
+      summary: Teacher or administrator login
+      responses:
+        '200':
+          description: Server-issued short-lived session with user role
+  /v1/admin/schedule:
+    put:
+      security:
+        - AdminSession: []
+      summary: Save draft or publish schedule
+      responses:
+        '200':
+          description: Schedule saved
+        '401':
+          description: Authentication required
+  /v1/admin/import/xlsx:
+    post:
+      security:
+        - AdminSession: []
+      summary: Upload an XLSX file for preview and validation
+      responses:
+        '200':
+          description: Parsed draft and validation report
+  /v1/admin/substitutions:
+    post:
+      security:
+        - AdminSession: []
+      summary: Create a substitution
+      responses:
+        '201':
+          description: Substitution created
+  /v1/teacher/absence-requests:
+    post:
+      security:
+        - TeacherSession: []
+      summary: Submit a teacher absence request
+      responses:
+        '201':
+          description: Request submitted for administration review
+        '401':
+          description: Teacher authentication required
+  /v1/admin/teacher-absence-requests:
+    get:
+      security:
+        - AdminSession: []
+      summary: List teacher absence requests
+      responses:
+        '200':
+          description: Absence requests for authorized administration
+  /v1/admin/teacher-availability:
+    get:
+      security:
+        - AdminSession: []
+      summary: Find free teachers for a date and lesson number
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: lesson
+          in: query
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 7 }
+      responses:
+        '200':
+          description: Teachers who are free according to the master occupancy grid
+  /v1/admin/teachers:
+    get:
+      security:
+        - AdminSession: []
+      summary: List teacher accounts and names for administration
+      responses:
+        '200':
+          description: Teacher records available to authorized administration
+  /v1/admin/teachers/invitations:
+    post:
+      security:
+        - AdminSession: []
+      summary: Invite a teacher to create a personal account
+      responses:
+        '201':
+          description: Invitation created; password is set by the teacher
+  /v1/admin/teacher-absence-requests/{requestId}/resolve:
+    post:
+      security:
+        - AdminSession: []
+      summary: Resolve an absence request and save class-by-class substitutions
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Substitution decisions saved
+  /v1/admin/history:
+    get:
+      security:
+        - AdminSession: []
+      summary: List published versions
+      responses:
+        '200':
+          description: Version history
+  /v1/admin/history/{versionId}/restore:
+    post:
+      security:
+        - AdminSession: []
+      summary: Restore a previous published version
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Version restored as a new publication
+  /v1/admin/classes:
+    post:
+      security:
+        - AdminSession: []
+      summary: Create a class
+      responses:
+        '201':
+          description: Class created
+  /v1/admin/changes:
+    get:
+      security:
+        - AdminSession: []
+      summary: List detailed dated changes for administrators only
+      responses:
+        '200':
+          description: Administrative change records including private notes
+    post:
+      security:
+        - AdminSession: []
+      summary: Add a date-specific schedule change
+      responses:
+        '201':
+          description: Change created
+  /v1/admin/changes/{changeId}:
+    delete:
+      security:
+        - AdminSession: []
+      summary: Delete a date-specific schedule change
+      parameters:
+        - name: changeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Change deleted
+  /v1/admin/day-status:
+    put:
+      security:
+        - AdminSession: []
+      summary: Update publication status for an exact date
+      responses:
+        '200':
+          description: Day status updated
+  /v1/admin/teacher-absence-requests/{requestId}:
+    delete:
+      security:
+        - AdminSession: []
+      summary: Delete a teacher absence request
+      parameters:
+        - name: requestId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Request deleted
+  /v1/admin/ai/proposals:
+    post:
+      security:
+        - AdminSession: []
+      summary: Generate an AI proposal; never publish automatically
+      responses:
+        '201':
+          description: Proposal generated for administrator review
+  /v1/admin/ai/proposals/{proposalId}/approve:
+    post:
+      security:
+        - AdminSession: []
+      summary: Save administrator-approved AI proposal as draft
+      parameters:
+        - name: proposalId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Proposal saved as draft
+components:
+  securitySchemes:
+    ReadKey:
+      type: apiKey
+      in: header
+      name: X-School221-Read-Key
+    AdminSession:
+      type: http
+      scheme: bearer
+    TeacherSession:
+      type: http
+      scheme: bearer
+  schemas:
+    ScheduleResponse:
+      type: object
+      required: [version, schedules]
+      properties:
+        version: { type: integer }
+        publishedAt: { type: string, format: date-time, nullable: true }
+        schedules:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: array
+              items:
+                type: array
+                minItems: 3
+                maxItems: 3
+                description: "Tuple: subject, room, teacherDisplayName"
+                items: { type: string }
+        substitutions:
+          type: array
+          items: { type: object }
+        changes:
+          type: array
+          description: Public fields for dated schedule changes only; no private teacher absence reasons.
+          items: { type: object }
+        dayStatuses:
+          type: object
+          additionalProperties: { type: string, enum: [pending, review, ready] }
+        history:
+          type: array
+          items: { type: object }
